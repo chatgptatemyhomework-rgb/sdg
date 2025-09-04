@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Job Vacancy Suggester - Cyber Neon</title>
+<link href="https://fonts.googleapis.com/css?family=Orbitron:400,700&display=swap" rel="stylesheet">
+<style>
+body {margin:0; font-family:'Orbitron',sans-serif; background:radial-gradient(circle at top,#0f0c29,#302b63,#24243e); color:#fff; min-height:100vh;}
+header{text-align:center;padding:2rem 1rem;background:rgba(0,0,0,0.7);box-shadow:0 0 20px #00f0ff,0 0 60px #ff00ff;}
+header h1{font-size:2.5rem;color:#0ff;text-shadow:0 0 8px #0ff,0 0 20px #ff0;}
+header p{margin-top:0.5rem;font-size:1.2rem;color:#f0f;text-shadow:0 0 5px #f0f,0 0 15px #0ff;}
+.container{max-width:900px;margin:2rem auto;background:rgba(0,0,0,0.6);border-radius:1rem;padding:2rem;box-shadow:0 0 30px #00ffff88,0 0 50px #ff00ff88;}
+form{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+form div{display:flex;flex-direction:column;}
+label{font-weight:700;margin-bottom:0.5rem;color:#0ff;text-shadow:0 0 5px #0ff;}
+input,select{padding:0.6rem;border-radius:0.5rem;border:none;outline:none;background:rgba(255,255,255,0.05);color:#fff;font-size:1rem;box-shadow:0 0 5px #0ff,0 0 10px #ff0 inset;transition:box-shadow 0.2s;}
+input:focus,select:focus{box-shadow:0 0 10px #0ff,0 0 20px #ff0 inset;}
+.actions{grid-column:1/-1;text-align:center;}
+button{padding:0.8rem 2.5rem;border:none;border-radius:0.6rem;background:#0ff;color:#000;font-weight:bold;font-size:1.1rem;cursor:pointer;box-shadow:0 0 10px #0ff,0 0 20px #f0f;transition:all 0.2s;}
+button:hover{background:#ff0;color:#000;box-shadow:0 0 20px #0ff,0 0 40px #f0f;transform:scale(1.05);}
+.job-card{background:rgba(0,0,0,0.5);border-left:4px solid #0ff;padding:1rem;margin-bottom:1rem;box-shadow:0 0 10px #0ff,0 0 20px #f0f inset;transition:all 0.2s;}
+.job-card:hover{border-left-color:#ff0;box-shadow:0 0 15px #0ff,0 0 25px #ff0 inset;}
+.job-title{font-size:1.3rem;font-weight:700;color:#0ff;}
+.job-meta{font-size:0.95rem;margin:0.3rem 0;color:#f0f;}
+.job-desc{margin:0.5rem 0;color:#fff;}
+.apply-btn{text-decoration:none;padding:0.4rem 1rem;border-radius:0.4rem;background:#ff0;color:#000;font-weight:700;box-shadow:0 0 5px #ff0,0 0 15px #0ff;transition:all 0.2s;}
+.apply-btn:hover{background:#0ff;color:#000;box-shadow:0 0 15px #ff0,0 0 25px #0ff;}
+.pagination{display:flex;justify-content:center;align-items:center;gap:1rem;margin:1rem 0;}
+.pagination button{border-radius:50%;width:2.5rem;height:2.5rem;background:#0ff;color:#000;font-weight:700;cursor:pointer;box-shadow:0 0 5px #0ff;}
+.pagination button:disabled{background:#444;color:#888;cursor:not-allowed;}
+.info,.error{padding:1rem;margin:1rem 0;border-radius:0.5rem;text-align:center;font-weight:600;}
+.info{background:#00ff0088;color:#000;}
+.error{background:#ff000088;color:#fff;}
+footer{text-align:center;padding:1rem;margin-top:2rem;color:#0ff;text-shadow:0 0 5px #0ff;}
+#aboutBtn{position:fixed;bottom:5px;right:5px;padding:0.5rem 1rem;background:#ff0;color:#000;border:none;border-radius:0.5rem;cursor:pointer;box-shadow:0 0 10px #0ff;opacity:0; pointer-events:none;}
+#aboutModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);color:#0ff;justify-content:center;align-items:center;flex-direction:column;font-size:1.2rem;}
+#aboutModal button{margin-top:2rem;padding:0.5rem 1rem;background:#0ff;color:#000;border:none;border-radius:0.5rem;cursor:pointer;box-shadow:0 0 10px #ff0;}
+@media(max-width:700px){form{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header>
+<h1>AI Job Vacancy Suggester</h1>
+<p>Find real job vacancies in India</p>
+</header>
+
+<div class="container">
+<form id="jobForm">
+  <div>
+    <label for="title">Job Title / Skill</label>
+    <input type="text" id="title" placeholder="e.g. Frontend Developer" required>
+  </div>
+  <div>
+    <label for="location">Location</label>
+    <input type="text" id="location" placeholder="e.g. Bangalore">
+  </div>
+  <div class="actions">
+    <button type="submit">Search Jobs</button>
+  </div>
+</form>
+
+<div class="info" id="infoBox" style="display:none"></div>
+<div class="error" id="errorBox" style="display:none"></div>
+<ul id="jobList"></ul>
+<div class="pagination" id="pagination" style="display:none;">
+<button id="prevBtn">&lt;</button>
+<span id="pageNum"></span>
+<button id="nextBtn">&gt;</button>
+</div>
+</div>
+
+<footer>Made by GROUP-2</footer>
+<button id="aboutBtn">About Creator</button>
+<div id="aboutModal">
+<p>Group Members:</p>
+<ul>
+<li>Riyan</li>
+<li>Aman Dev</li>
+<li>Keerthana</li>
+<li>Ajinjith</li>
+<li>Surya Sree</li>
+<li>Harinanthan</li>
+</ul>
+<button onclick="closeAbout()">Close</button>
+</div>
+
+<script>
+// About modal logic
+const aboutBtn = document.getElementById('aboutBtn');
+const aboutModal = document.getElementById('aboutModal');
+function closeAbout(){aboutModal.style.display='none';}
+let clickCount = 0;
+document.querySelector('header').addEventListener('click',()=>{
+  clickCount++;
+  if(clickCount===5){aboutBtn.style.opacity='1'; aboutBtn.style.pointerEvents='auto';}
+});
+aboutBtn.addEventListener('click',()=>{aboutModal.style.display='flex';});
+
+// Job fetch logic
+const jobForm = document.getElementById('jobForm');
+const jobList = document.getElementById('jobList');
+const infoBox = document.getElementById('infoBox');
+const errorBox = document.getElementById('errorBox');
+const pagination = document.getElementById('pagination');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const pageNum = document.getElementById('pageNum');
+let jobs=[],currentPage=1,jobsPerPage=5;
+
+const ADZUNA_APP_ID="d5c9c8ab";
+const ADZUNA_APP_KEY="b889fb91cf689c77061be60f5ee84020";
+
+function showInfo(msg){infoBox.textContent=msg; infoBox.style.display=''; errorBox.style.display='none';}
+function showError(msg){errorBox.textContent=msg; errorBox.style.display=''; infoBox.style.display='none';}
+function clearMessages(){errorBox.style.display='none'; infoBox.style.display='none';}
+
+function renderJobs(){
+  clearMessages(); jobList.innerHTML='';
+  if(!jobs.length){showInfo("No jobs found!"); pagination.style.display='none'; return;}
+  const start=(currentPage-1)*jobsPerPage; const end=start+jobsPerPage;
+  jobs.slice(start,end).forEach(job=>{
+    const li=document.createElement('li'); li.className='job-card';
+    li.innerHTML=`<div class="job-title">${job.title}</div>
+    <div class="job-meta">🏢 ${job.company || 'N/A'} | 📍 ${job.location || 'India'} | Type: ${job.type || 'Any'}</div>
+    <div class="job-desc">${job.description?job.description.slice(0,150)+'...':''}</div>
+    <a class="apply-btn" href="${job.url}" target="_blank">Apply</a>`;
+    jobList.appendChild(li);
+  });
+  const totalPages=Math.ceil(jobs.length/jobsPerPage);
+  if(totalPages>1){pagination.style.display='flex'; prevBtn.disabled=currentPage===1; nextBtn.disabled=currentPage===totalPages; pageNum.textContent=`Page ${currentPage} of ${totalPages}`;}
+  else{pagination.style.display='none';}
+}
+
+jobForm.addEventListener('submit',async e=>{
+  e.preventDefault(); clearMessages(); jobList.innerHTML='';
+  const query=document.getElementById('title').value.trim();
+  const location=document.getElementById('location').value.trim();
+  if(!query){showError("Enter a job title!"); return;}
+  currentPage=1; showInfo("Fetching jobs...");
+  try{
+    const adzunaURL=`https://api.adzuna.com/v1/api/jobs/in/search/1?app_id=${ADZUNA_APP_ID}&app_key=${ADZUNA_APP_KEY}&results_per_page=50&what=${encodeURIComponent(query)}&where=${encodeURIComponent(location)}`;
+    const adzunaRes = await fetch(adzunaURL).then(r=>r.json());
+    jobs=[];
+    if(adzunaRes.results) jobs=adzunaRes.results.map(j=>({title:j.title, company:j.company.display_name, location:j.location.display_name, type:j.contract_time, description:j.description, url:j.redirect_url}));
+    renderJobs();
+  }catch(err){showError("Error fetching jobs!"); console.error(err);}
+});
+
+prevBtn.addEventListener('click',()=>{if(currentPage>1){currentPage--; renderJobs(); window.scrollTo({top:0,behavior:'smooth'});}});
+nextBtn.addEventListener('click',()=>{if(currentPage<Math.ceil(jobs.length/jobsPerPage)){currentPage++; renderJobs(); window.scrollTo({top:0,behavior:'smooth'});}});
+</script>
+</body>
+</html>
